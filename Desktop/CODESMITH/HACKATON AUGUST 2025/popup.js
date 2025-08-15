@@ -2,7 +2,7 @@
 const API_URL = "https://ai-text-to-image-generator-flux-free-api.p.rapidapi.com/aaaaaaaaaaaaaaaaaiimagegenerator/fluximagegenerate/generateimage.php";
 
 // API KEY
-const API_KEY = "cf6b375dc5msheb5747662dc816bp161b78jsnebe73c641816";
+const API_KEY = "b540550b5bmshbd8d2bbff4d40fcp18668cjsn8240955dc398";
 
 document.getElementById("generateBtn").addEventListener("click", async () => {
     const prompt = document.getElementById("prompt").value.trim();
@@ -24,7 +24,8 @@ document.getElementById("generateBtn").addEventListener("click", async () => {
                 "x-rapidapi-key": API_KEY
             },
             body: new URLSearchParams({
-                prompt: prompt
+                prompt: prompt,
+    
             })
         });
 
