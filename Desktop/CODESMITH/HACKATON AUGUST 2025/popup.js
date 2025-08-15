@@ -40,15 +40,15 @@ document.getElementById("generateBtn").addEventListener("click", async () => {
         }
 
         const blob = await res.blob();
-        imageUrl = URL.createObjectURL(blob); // store in global variable
+        imageUrl = URL.createObjectURL(blob); // store as variable
 
-        resultDiv.innerHTML = `<img src="${imageUrl}" width="250" />`;
+        resultDiv.innerHTML = `<img src="${imageUrl}" width="250" class="fade-in" />`;
         saveBtn.style.display = "block"; // show save button
     } catch (err) {
         console.error(err);
         resultDiv.textContent = "Error generating image";
     } finally {
-        spinner.style.display = "none";
+        spinner.style.display = "none"; // hide spinner after result
     }
 });
 
