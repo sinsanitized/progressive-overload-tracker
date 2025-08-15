@@ -86,3 +86,12 @@ button {
     opacity: 1;
   }
 }
+
+#logo {
+    width: 100px;           
+    height: auto;
+    display: block;
+    margin: 0 auto 10px;  
+    border-radius: 8px;  
+    box-shadow: 0 0 6px rgb(101, 1, 251); /* glow effect */
+}
