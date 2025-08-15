@@ -1,7 +1,12 @@
 body {
-  font-family: Arial, sans-serif;
+  font-family: 'Roboto', sans-serif;
   padding: 10px;
   width: 280px;
+}
+
+h1 {
+  font-family: 'Roboto', san-serif;
+
 }
 
 input {
@@ -11,9 +16,18 @@ input {
 }
 
 button {
-  padding: 5px;
-  width: 100%;
-  cursor: pointer;
+    background-color: dodgerblue;
+    color: white;
+    padding: 7px 14px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+    font-size: 14px;
+}
+
+button:hover {
+    background-color: green;
 }
 
 #result {
@@ -23,5 +37,36 @@ button {
 
 #result img {
   margin-top: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid lightgray;
 }
+
+#spinner {
+    display: none;
+    margin: 10px 0;
+}
+
+#spinner img{
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+    
+}
+ #saveBtn {
+      display: none;
+      margin-top: 10px;
+      padding: 5px 10px;
+      background: dodgerblue;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #saveBtn:hover {
+      background: green;
+    }
+
+
