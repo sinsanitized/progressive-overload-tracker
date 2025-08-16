@@ -37,17 +37,17 @@ button {
 }
 
 #generateBtn:hover {
-  background-color: #48befd;
+  background-color: #12e4f3;
 }
 
 #saveBtn {
   background-color: #4CAF50;
-  color: white;
+  color: black;
   display: none; /* hidden until image is generated */
 }
 
 #saveBtn:hover {
-  background-color: #45a047;
+  background-color: #21f412;
 }
 
 #result {
