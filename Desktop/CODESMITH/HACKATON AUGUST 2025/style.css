@@ -1,3 +1,6 @@
+h1 {
+    text-align: center;
+}
 
 body {
   background-color: #121212;
@@ -93,5 +96,5 @@ button {
     display: block;
     margin: 0 auto 10px;  
     border-radius: 8px;  
-    box-shadow: 0 0 6px rgb(101, 1, 251); /* glow effect */
+    box-shadow: 0 0 40px rgba(118, 1, 251, 0.942); /* glow effect */
 }

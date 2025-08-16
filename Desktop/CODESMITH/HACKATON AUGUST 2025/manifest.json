@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "IMAGENERATOR AI",
+  "name": "IMAGINERATOR AI",
   "version": "1.0",
   "description": "Generate AI images from text using RapidAPI.",
   "permissions": ["storage", "activeTab", "scripting"],
