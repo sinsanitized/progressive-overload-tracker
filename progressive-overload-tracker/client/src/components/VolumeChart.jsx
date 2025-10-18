@@ -1,63 +1,80 @@
+import React, { useMemo } from "react";
+import { Line } from "react-chartjs-2";
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
   Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+  Legend,
+} from "chart.js";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 function VolumeChart({ workouts }) {
-  // filter out invalid entries
-  const validWorkouts = workouts.filter(
-    (w) => w.date && !isNaN(w.reps) && w.reps > 0 && w.date !== "Unknown"
-  );
+  const dataByExercise = useMemo(() => {
+    const map = {};
+    workouts.forEach((w) => {
+      const { exercise, date, sets } = w;
+      const totalReps = sets.reduce((a, b) => a + b, 0);
 
-  if (!validWorkouts.length) return null;
+      if (!map[exercise]) map[exercise] = [];
+      map[exercise].push({ date, totalReps });
+    });
 
-  // group by exercise
-  const exercises = {};
-  validWorkouts.forEach(({ exercise, date, reps }) => {
-    if (!exercises[exercise]) exercises[exercise] = {};
-    exercises[exercise][date] = (exercises[exercise][date] || 0) + reps;
-  });
+    Object.keys(map).forEach((ex) =>
+      map[ex].sort((a, b) => new Date(a.date) - new Date(b.date))
+    );
 
-  // for each exercise, create sorted data array
-  const charts = Object.entries(exercises).map(([exercise, dateMap]) => {
-    const data = Object.entries(dateMap)
-      .map(([date, volume]) => ({ date, volume }))
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    return map;
+  }, [workouts]);
 
-    // determine color based on last two points
-    let color = "#0099FF"; // default blue
-    if (data.length >= 2) {
-      const trend = data[data.length - 1].volume - data[data.length - 2].volume;
-      color = trend > 0 ? "#00FF00" : trend < 0 ? "#FF3333" : "#0099FF";
-    }
+  const chartData = useMemo(() => {
+    const labels = new Set();
+    Object.values(dataByExercise).forEach((arr) =>
+      arr.forEach((w) => labels.add(w.date))
+    );
 
-    return { exercise, data, color };
-  });
+    const sortedLabels = Array.from(labels).sort(
+      (a, b) => new Date(a) - new Date(b)
+    );
+
+    const datasets = Object.entries(dataByExercise).map(([ex, arr], idx) => ({
+      label: ex,
+      data: sortedLabels.map((label) => {
+        const found = arr.find((w) => w.date === label);
+        return found ? found.totalReps : 0;
+      }),
+      borderColor: `hsl(${(idx * 60) % 360}, 70%, 50%)`,
+      backgroundColor: `hsla(${(idx * 60) % 360}, 70%, 50%, 0.5)`,
+      tension: 0.3,
+    }));
+
+    return { labels: sortedLabels, datasets };
+  }, [dataByExercise]);
 
   return (
-    <div className="mt-8 space-y-8">
-      {charts.map(({ exercise, data, color }) => (
-        <div key={exercise}>
-          <h2 className="text-xl font-semibold mb-3">{exercise} 📊</h2>
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={data}>
-              <XAxis dataKey="date" />
-              <YAxis />
-              <Tooltip />
-              <Line
-                type="monotone"
-                dataKey="volume"
-                stroke={color}
-                strokeWidth={3}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      ))}
+    <div className="mt-6">
+      <Line
+        data={chartData}
+        options={{
+          responsive: true,
+          plugins: {
+            legend: { position: "top" },
+            title: { display: true, text: `Workout Volume` },
+          },
+        }}
+      />
     </div>
   );
 }
