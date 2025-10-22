@@ -40,11 +40,11 @@ export const categorizeExercise = (exercise) => {
   )
     return "hinge";
 
-  // ✅ fallback: temporarily “other”, but client can later map it
+  // fallback: temporarily “other”, but client can later map it
   return "other";
 };
 /**
- * 📦 GET /api/workouts
+ *  GET /api/workouts
  * Fetch all workouts and group by category (sorted)
  */
 router.get("/", async (req, res) => {
@@ -63,7 +63,7 @@ router.get("/", async (req, res) => {
       { push: [], pull: [], legs: [], hinge: [], other: [] }
     );
 
-    // ✅ Sort each category by *actual date value*
+    // Sort each category by *actual date value*
     for (const key of Object.keys(grouped)) {
       grouped[key].sort((a, b) => {
         const dateA = new Date(a.date);
@@ -72,7 +72,7 @@ router.get("/", async (req, res) => {
       });
     }
 
-    // ✅ Sort categories alphabetically in response (optional)
+    // Sort categories alphabetically in response
     const ordered = {
       push: grouped.push,
       pull: grouped.pull,
@@ -83,7 +83,7 @@ router.get("/", async (req, res) => {
 
     res.status(200).json(ordered);
   } catch (error) {
-    console.error("❌ Error fetching workouts:", error);
+    console.error("Error fetching workouts:", error);
     res.status(500).json({ message: "Server error fetching workouts" });
   }
 });
@@ -112,7 +112,7 @@ router.post("/", async (req, res) => {
 
     res.status(201).json(workout);
   } catch (error) {
-    console.error("❌ Error creating workout:", error);
+    console.error("Error creating workout:", error);
     res.status(500).json({ message: "Server error creating workout" });
   }
 });

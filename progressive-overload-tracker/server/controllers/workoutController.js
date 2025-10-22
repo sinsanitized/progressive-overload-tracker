@@ -1,6 +1,6 @@
 import Workout from "../models/workoutModel.js";
 
-// 🧠 Helper to categorize exercises
+// Helper to categorize exercises
 const categorizeExercise = (exercise) => {
   const name = exercise.toLowerCase();
 
@@ -59,7 +59,7 @@ export const createWorkout = async (req, res) => {
     await workout.save();
     res.status(201).json(workout);
   } catch (err) {
-    console.error("❌ Error creating workout:", err);
+    console.error("Error creating workout:", err);
     res.status(500).json({ error: "Server error creating workout" });
   }
 };

@@ -1,10 +1,10 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 
 const CATEGORIES = [
-  { key: "push", label: "Push" },
-  { key: "pull", label: "Pull" },
-  { key: "legs", label: "Legs" },
-  { key: "hinge", label: "Hinge" },
+  { key: "push", label: "Push", color: "#ef4444" }, // red
+  { key: "pull", label: "Pull", color: "#22c55e" }, // green
+  { key: "legs", label: "Legs", color: "#f97316" }, // orange
+  { key: "hinge", label: "Hinge", color: "#3b82f6" }, // blue
 ];
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -20,8 +20,6 @@ export default function HighStrikerDashboard({ workouts = {} }) {
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().split("T")[0]
   );
-
-  const [bellActive, setBellActive] = useState({});
 
   const workoutVolume = (w) =>
     Array.isArray(w.sets)
@@ -72,8 +70,7 @@ export default function HighStrikerDashboard({ workouts = {} }) {
         goal === 0 ? 0 : clamp(Math.round((todayTotal / goal) * 100), 0, 200);
 
       return {
-        key: cat.key,
-        label: cat.label,
+        ...cat,
         today: todayTotal,
         goal,
         achieved: goal > 0 && todayTotal >= goal,
@@ -81,18 +78,6 @@ export default function HighStrikerDashboard({ workouts = {} }) {
       };
     });
   }, [perCategoryDayTotals, selectedDate]);
-
-  // Trigger bell animation when goal is achieved
-  useEffect(() => {
-    const newBellState = {};
-    computed.forEach((c) => {
-      newBellState[c.key] = c.achieved;
-    });
-    setBellActive(newBellState);
-
-    const timeout = setTimeout(() => setBellActive({}), 1000);
-    return () => clearTimeout(timeout);
-  }, [computed]);
 
   return (
     <div className="max-w-5xl mx-auto p-4">
@@ -109,75 +94,96 @@ export default function HighStrikerDashboard({ workouts = {} }) {
         </div>
       </div>
 
-      {/* High-Striker Bars */}
-      <div className="flex gap-6 items-end justify-center h-[280px]">
+      {/* Bars Container */}
+      <div
+        style={{
+          height: 280,
+          textAlign: "initial",
+          display: "flex",
+          justifyContent: "flex-start",
+          alignItems: "flex-end",
+          gap: "4rem", // ✅ Native CSS gap property works now in inline style
+        }}
+      >
         {computed.map((c) => (
-          <div key={c.key} className="flex flex-col items-center">
-            <div style={{ width: 48, height: 280, position: "relative" }}>
-              {/* Goal line */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  bottom: `${clamp(c.percent - 1, 0, 100)}%`,
-                  height: 2,
-                  background: "#e6eef5",
-                  borderRadius: 2,
-                  zIndex: 2,
-                }}
-              />
-
-              {/* Bar */}
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  width: "100%",
-                  height: "100%",
-                  display: "flex",
-                  alignItems: "flex-end",
-                  justifyContent: "center",
-                  borderRadius: 12,
-                  overflow: "hidden",
-                  background: "linear-gradient(180deg,#f3f4f6,#e5e7eb)",
-                }}
-              >
-                <div
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: `${c.percent}%`,
-                    background: c.achieved
-                      ? "linear-gradient(180deg,#16a34a,#22c55e)"
-                      : "linear-gradient(180deg,#c7e9d0,#22c55e)",
-                    borderTopLeftRadius: 12,
-                    borderTopRightRadius: 12,
-                    transition: "height 700ms cubic-bezier(.2,.9,.2,1)",
-                  }}
-                />
-
-                {/* Bell */}
-                {bellActive[c.key] && (
+          <div
+            key={c.key}
+            className="text-center flex flex-col items-center"
+            style={{ flexShrink: 0 }}
+          >
+            {/* Chart Container */}
+            <div
+              style={{
+                position: "relative",
+                width: 70, // wider bars to allow spacing
+                height: 200,
+                borderRadius: 12,
+                background: "#f3f4f6",
+                display: "flex",
+                alignItems: "flex-end",
+                overflow: "hidden",
+                marginBottom: 6,
+              }}
+            >
+              {/* Background grid lines (25%, 50%, 75%, 100%) */}
+              {[25, 50, 75, 100].map((p) => (
+                <div key={p}>
                   <div
                     style={{
                       position: "absolute",
-                      top: -28,
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      fontSize: 24,
-                      color: "#facc15",
-                      animation: "bounce 1s",
+                      bottom: `${p}%`,
+                      left: 0,
+                      width: "100%",
+                      height: 1,
+                      background: "#d1d5db",
+                      opacity: 0.6,
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "absolute",
+                      bottom: `${p}%`,
+                      right: -28,
+                      fontSize: 10,
+                      color: "#6b7280",
+                      transform: "translateY(50%)",
                     }}
                   >
-                    🔔
+                    {p}%
                   </div>
-                )}
-              </div>
+                </div>
+              ))}
+
+              {/* 🎯 if goal reached */}
+              {c.achieved && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: -24, // position above the bar
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    fontSize: 20,
+                    lineHeight: 1,
+                  }}
+                >
+                  🎯
+                </div>
+              )}
+
+              {/* Filled bar */}
+              <div
+                style={{
+                  width: "100%",
+                  height: `${c.percent}%`,
+                  background: `linear-gradient(180deg,${c.color},${c.color}CC)`,
+                  borderTopLeftRadius: 12,
+                  borderTopRightRadius: 12,
+                  transition: "height 700ms cubic-bezier(.2,.9,.2,1)",
+                }}
+              />
             </div>
 
+            {/* Label and stats */}
             <div style={{ marginTop: 8, fontWeight: 700 }}>{c.label}</div>
             <div style={{ marginTop: 4, fontSize: 13 }}>
               {c.today}/{c.goal}
@@ -185,16 +191,6 @@ export default function HighStrikerDashboard({ workouts = {} }) {
           </div>
         ))}
       </div>
-
-      {/* Tailwind bounce keyframes */}
-      <style>
-        {`
-          @keyframes bounce {
-            0%, 100% { transform: translateX(-50%) translateY(0); }
-            50% { transform: translateX(-50%) translateY(-15px); }
-          }
-        `}
-      </style>
     </div>
   );
 }
