@@ -1,148 +1,116 @@
-import { useState } from "react";
+import React, { useState } from "react";
 
-const exercises = {
-  push: [
-    "Push up",
-    "Pike Push up",
-    "Bar Push up",
-    "Archer Pushup",
-    "Hindu Bar Pushup",
-  ],
-  pull: [
-    "Pull up",
-    "Neutral Pullup",
-    "L-Sit Pull",
-    "20lb W. Pullup",
-    "Pullups",
-  ],
-  legs: [
-    "Squats",
-    "Jumping Squats",
-    "Prisoner Squats",
-    "Jumping Prisoner Squats",
-  ],
-  "lower back": ["Hinge", "Good Morning"],
-};
-
-export default function WorkoutForm({ addWorkout }) {
+const WorkoutForm = ({ onAddWorkout }) => {
   const [exercise, setExercise] = useState("");
-  const [newExercise, setNewExercise] = useState("");
-  const [category, setCategory] = useState("push");
+  const [category, setCategory] = useState("");
   const [sets, setSets] = useState([]);
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]); // defaults to today
+  const [reps, setReps] = useState("");
+  const [date, setDate] = useState(
+    () => new Date().toISOString().split("T")[0]
+  );
 
-  const handleSetChange = (index, value) => {
-    const newSets = [...sets];
-    newSets[index] = Number(value);
-    setSets(newSets);
+  const exerciseOptions = [
+    { name: "Pushup", category: "push" },
+    { name: "Pullup", category: "pull" },
+    { name: "Squat", category: "legs" },
+    { name: "Hinge", category: "hinge" },
+  ];
+
+  const handleAddSet = () => {
+    if (!reps || isNaN(reps)) return;
+    setSets((prev) => [...prev, Number(reps)]);
+    setReps("");
   };
-
-  const addSetField = () => setSets([...sets, 0]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const finalExercise = exercise === "new" ? newExercise : exercise;
-    if (!finalExercise || sets.length === 0) return;
+    if (!exercise || !category || sets.length === 0) return;
 
-    addWorkout({ exercise: finalExercise, category, sets, date });
+    const newWorkout = {
+      exercise,
+      category,
+      sets,
+      date: new Date(date).toISOString(),
+    };
 
-    // Reset form
+    onAddWorkout(newWorkout);
     setExercise("");
-    setNewExercise("");
-    setCategory("push");
+    setCategory("");
     setSets([]);
-    setDate(new Date().toISOString().split("T")[0]);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 p-4 border rounded">
-      <label className="block mb-2 font-semibold">
-        Exercise:
+    <form
+      onSubmit={handleSubmit}
+      className="p-4 bg-white rounded-2xl shadow-md space-y-4 border"
+    >
+      <h2 className="text-lg font-bold">Add Workout</h2>
+
+      <div>
+        <label className="block text-sm font-medium mb-1">Exercise</label>
         <select
           value={exercise}
-          onChange={(e) => setExercise(e.target.value)}
-          className="block w-full p-2 border rounded mt-1"
+          onChange={(e) => {
+            const selected = exerciseOptions.find(
+              (opt) => opt.name === e.target.value
+            );
+            if (selected) {
+              setExercise(selected.name);
+              setCategory(selected.category);
+            }
+          }}
+          className="w-full border rounded p-2"
         >
-          <option value="">Select an exercise</option>
-          {Object.entries(exercises).map(([cat, exs]) => (
-            <optgroup key={cat} label={cat.toUpperCase()}>
-              {exs.map((ex) => (
-                <option key={ex} value={ex}>
-                  {ex}
-                </option>
-              ))}
-            </optgroup>
+          <option value="">Select Exercise</option>
+          {exerciseOptions.map((opt) => (
+            <option key={opt.name} value={opt.name}>
+              {opt.name}
+            </option>
           ))}
-          <option value="new">-- Add New Exercise --</option>
         </select>
-      </label>
+      </div>
 
-      {exercise === "new" && (
-        <div className="mb-2">
-          <label className="block mb-1 font-semibold">
-            New Exercise Name:
-            <input
-              type="text"
-              value={newExercise}
-              onChange={(e) => setNewExercise(e.target.value)}
-              className="block w-full p-2 border rounded mt-1"
-            />
-          </label>
-
-          <label className="block font-semibold">
-            Category:
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="block w-full p-2 border rounded mt-1"
-            >
-              {Object.keys(exercises).map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      )}
-
-      <label className="block mb-2 font-semibold">
-        Date:
+      <div>
+        <label className="block text-sm font-medium mb-1">Date</label>
         <input
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="block w-full p-2 border rounded mt-1"
+          className="w-full border rounded p-2"
         />
-      </label>
+      </div>
 
-      <div className="mb-2">
-        {sets.map((set, idx) => (
-          <input
-            key={idx}
-            type="number"
-            value={set}
-            onChange={(e) => handleSetChange(idx, e.target.value)}
-            placeholder={`Set ${idx + 1} reps`}
-            className="block w-full p-2 border rounded mt-1"
-          />
-        ))}
+      <div>
+        <label className="block text-sm font-medium mb-1">
+          Sets (enter reps, press Enter)
+        </label>
+        <input
+          type="number"
+          value={reps}
+          onChange={(e) => setReps(e.target.value)}
+          onKeyDown={(e) =>
+            e.key === "Enter" && (e.preventDefault(), handleAddSet())
+          }
+          placeholder="Reps"
+          className="w-full border rounded p-2"
+        />
+        <div className="mt-2 text-sm text-gray-600">
+          {sets.length > 0 ? (
+            <p>Added sets: {sets.join(", ")} reps</p>
+          ) : (
+            <p>No sets yet</p>
+          )}
+        </div>
       </div>
 
       <button
-        type="button"
-        onClick={addSetField}
-        className="mr-2 px-3 py-1 bg-blue-500 text-white rounded"
-      >
-        Add Set
-      </button>
-
-      <button
         type="submit"
-        className="px-3 py-1 bg-green-500 text-white rounded"
+        className="w-full bg-green-500 text-white py-2 rounded-lg font-semibold"
       >
-        Add Workout
+        Save Workout
       </button>
     </form>
   );
-}
+};
+
+export default WorkoutForm;
