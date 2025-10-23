@@ -82,7 +82,7 @@ export default function HighStrikerDashboard({ workouts = {} }) {
   return (
     <div className="max-w-5xl mx-auto p-4">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-xl font-bold">Daily High-Striker Progress</h2>
+        <h2 className="text-xl font-bold">Daily Workout Progress</h2>
         <div className="flex items-center gap-3">
           <label className="text-sm">Day:</label>
           <input

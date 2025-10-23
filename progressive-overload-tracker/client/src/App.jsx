@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import WorkoutForm from "./components/WorkoutForm";
-import HighStrikerDashboard from "./components/HighStrikerDashboard";
+import HighStrikerDashboard from "./components/HighstrikerDashboard";
 
 // --- Helper to categorize exercises ---
 function categorizeExercise(exercise) {
@@ -12,6 +12,9 @@ function categorizeExercise(exercise) {
   return "other";
 }
 
+// Helper for local YYYY-MM-DD format
+const getTodayLocalISO = () => new Date().toLocaleDateString("en-CA");
+
 const App = () => {
   const [workoutsByCategory, setWorkoutsByCategory] = useState({
     push: [],
@@ -21,6 +24,8 @@ const App = () => {
     other: [],
   });
 
+  const [selectedDate, setSelectedDate] = useState(getTodayLocalISO());
+
   // Fetch workouts from backend
   useEffect(() => {
     const fetchWorkouts = async () => {
@@ -28,10 +33,12 @@ const App = () => {
         const res = await fetch("http://localhost:5500/api/workouts");
         const data = await res.json();
 
-        // Ensure grouped object has all keys
         const grouped = { push: [], pull: [], legs: [], hinge: [], other: [] };
         Object.entries(data || {}).forEach(([cat, arr]) => {
-          grouped[cat] = arr;
+          grouped[cat] = (arr || []).map((w) => ({
+            ...w,
+            date: new Date(w.date),
+          }));
         });
         setWorkoutsByCategory(grouped);
       } catch (err) {
@@ -43,27 +50,49 @@ const App = () => {
   }, []);
 
   // Handle adding a new workout
-  const handleAddWorkout = (workout) => {
-    const saved = {
-      ...workout,
-      category: categorizeExercise(workout.exercise),
-    };
+  const handleAddWorkout = async (workout) => {
+    const category = categorizeExercise(workout.exercise);
+    const workoutWithCategory = { ...workout, category };
 
-    setWorkoutsByCategory((prev) => {
-      const updated = { ...prev };
-      if (!updated[saved.category]) updated[saved.category] = [];
-      updated[saved.category].push(saved);
-      return updated;
-    });
+    try {
+      const res = await fetch("http://localhost:5500/api/workouts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(workoutWithCategory),
+      });
+
+      if (!res.ok) throw new Error("Failed to save workout");
+
+      let savedWorkout = await res.json();
+      savedWorkout = {
+        ...savedWorkout,
+        category, // ensure frontend category
+        date: savedWorkout.date ? new Date(savedWorkout.date) : new Date(),
+      };
+
+      // Immutable state update
+      setWorkoutsByCategory((prev) => ({
+        ...prev,
+        [category]: [...(prev[category] || []), savedWorkout],
+      }));
+
+      // Set selected date to today
+      setSelectedDate(getTodayLocalISO());
+    } catch (err) {
+      console.error("Error saving workout:", err);
+    }
   };
 
   return (
     <div className="max-w-5xl mx-auto p-4 space-y-6">
       <WorkoutForm onAddWorkout={handleAddWorkout} />
 
-      {/* High Striker Dashboard */}
       <div className="overflow-x-auto">
-        <HighStrikerDashboard workouts={workoutsByCategory} />
+        <HighStrikerDashboard
+          workouts={workoutsByCategory}
+          selectedDate={selectedDate}
+          setSelectedDate={setSelectedDate}
+        />
       </div>
     </div>
   );
