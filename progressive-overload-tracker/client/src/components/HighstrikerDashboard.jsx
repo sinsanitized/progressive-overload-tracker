@@ -119,7 +119,7 @@ export default function HighStrikerDashboard({
         {computed.map((c) => (
           <div
             key={c.key}
-            className="flex flex-col items-center relative w-16 sm:w-20"
+            className="flex flex-col items-center relative w-20 sm:w-28"
           >
             {/* 🎯 emoji if goal achieved - subtle bounce */}
             {c.achieved && (
@@ -129,7 +129,7 @@ export default function HighStrikerDashboard({
             )}
 
             {/* Bar container */}
-            <div className="w-full h-48 sm:h-56 bg-gray-200 rounded-xl relative overflow-hidden">
+            <div className="w-full h-48 sm:16rem bg-gray-200 rounded-xl relative overflow-hidden">
               {/* Animated bar */}
               <div
                 className="absolute bottom-0 left-0 w-full rounded-t-xl transition-all duration-700 ease-out"

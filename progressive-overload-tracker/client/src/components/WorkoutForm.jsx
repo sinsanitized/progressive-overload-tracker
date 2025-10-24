@@ -45,7 +45,7 @@ const WorkoutForm = ({ onAddWorkout }) => {
       className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-4 space-y-3"
     >
       <h2 className="text-lg font-semibold text-gray-700 text-center">
-        Add Workout🔥
+        Progresive Overload Workout 🔥
       </h2>
 
       <div className="flex flex-col sm:flex-row sm:space-x-2 space-y-2 sm:space-y-0">

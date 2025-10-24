@@ -26,7 +26,6 @@ const App = () => {
 
   const [selectedDate, setSelectedDate] = useState(getTodayLocalISO());
 
-  // Fetch workouts from backend
   useEffect(() => {
     const fetchWorkouts = async () => {
       try {
@@ -37,7 +36,7 @@ const App = () => {
         Object.entries(data || {}).forEach(([cat, arr]) => {
           grouped[cat] = (arr || []).map((w) => ({
             ...w,
-            date: new Date(w.date).toISOString(), // always ISO string
+            date: new Date(w.date).toISOString(),
           }));
         });
         setWorkoutsByCategory(grouped);
@@ -49,7 +48,6 @@ const App = () => {
     fetchWorkouts();
   }, []);
 
-  // Handle adding a new workout
   const handleAddWorkout = async (workout) => {
     const category = categorizeExercise(workout.exercise);
     const workoutWithCategory = { ...workout, category };
@@ -72,13 +70,11 @@ const App = () => {
           : new Date().toISOString(),
       };
 
-      // Immutable state update
       setWorkoutsByCategory((prev) => ({
         ...prev,
         [category]: [...(prev[category] || []), savedWorkout],
       }));
 
-      // Update selected date to the workout date
       setSelectedDate(workout.date.slice(0, 10));
     } catch (err) {
       console.error("Error saving workout:", err);
@@ -87,15 +83,15 @@ const App = () => {
 
   return (
     <div className="max-w-5xl mx-auto p-4 space-y-6">
-      <WorkoutForm onAddWorkout={handleAddWorkout} />
+      {/* HighStrikerDashboard on top */}
+      <HighStrikerDashboard
+        workouts={workoutsByCategory}
+        selectedDate={selectedDate}
+        setSelectedDate={setSelectedDate}
+      />
 
-      <div className="overflow-x-auto">
-        <HighStrikerDashboard
-          workouts={workoutsByCategory}
-          selectedDate={selectedDate}
-          setSelectedDate={setSelectedDate}
-        />
-      </div>
+      {/* Workout form at the bottom */}
+      <WorkoutForm onAddWorkout={handleAddWorkout} />
     </div>
   );
 };
