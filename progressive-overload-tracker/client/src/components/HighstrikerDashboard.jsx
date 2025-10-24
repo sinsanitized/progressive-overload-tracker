@@ -85,9 +85,10 @@ export default function HighStrikerDashboard({ workouts = {} }) {
 
   return (
     <div className="max-w-5xl mx-auto p-4">
-      <div className="flex items-center justify-between mb-3">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-3">
         <h2 className="text-xl font-bold">Daily Workout Progress</h2>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <label className="text-sm">Day:</label>
           <input
             type="date"
@@ -98,68 +99,27 @@ export default function HighStrikerDashboard({ workouts = {} }) {
         </div>
       </div>
 
-      {/* Bars Container */}
-
-      <div
-        style={{
-          height: 280,
-          display: "flex",
-          justifyContent: "flex-start",
-          alignItems: "flex-end",
-          gap: "4rem",
-        }}
-      >
+      {/* Bars */}
+      <div className="flex flex-wrap justify-center gap-8">
         {computed.map((c) => (
           <div
             key={c.key}
-            style={{
-              position: "relative",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              flexShrink: 0,
-            }}
+            className="flex flex-col items-center relative w-16 sm:w-20"
           >
-            {/* 🎯 emoji above bar */}
+            {/* 🎯 emoji */}
             {c.achieved && (
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "100%",
-                  left: "50%",
-                  transform: "translate(-50%, -10px)",
-                  fontSize: 20,
-                  lineHeight: 1,
-                  ...bounceAnimation,
-                }}
-              >
+              <div className="absolute -top-6 text-lg" style={bounceAnimation}>
                 🎯
               </div>
             )}
 
             {/* Bar container */}
-            <div
-              style={{
-                width: 70,
-                height: 200,
-                borderRadius: 12,
-                background: "#f3f4f6",
-                display: "flex",
-                alignItems: "flex-end",
-                overflow: "hidden",
-                marginBottom: 6,
-                position: "relative",
-              }}
-            >
-              {/* Filled bar */}
+            <div className="w-full h-48 sm:h-56 bg-gray-200 rounded-xl flex flex-col justify-end relative overflow-hidden">
               <div
+                className="w-full rounded-t-xl transition-all duration-700 ease-out"
                 style={{
-                  width: "100%",
                   height: `${c.percent}%`,
-                  background: `linear-gradient(180deg,${c.color},${c.color}CC)`,
-                  borderTopLeftRadius: 12,
-                  borderTopRightRadius: 12,
-                  transition: "height 700ms cubic-bezier(.2,.9,.2,1)",
+                  background: `linear-gradient(180deg, ${c.color}, ${c.color}CC)`,
                 }}
               />
 
@@ -167,25 +127,12 @@ export default function HighStrikerDashboard({ workouts = {} }) {
               {[25, 50, 75, 100].map((p) => (
                 <React.Fragment key={p}>
                   <div
-                    style={{
-                      position: "absolute",
-                      bottom: `${p}%`,
-                      left: 0,
-                      width: "100%",
-                      height: 1,
-                      background: "#d1d5db",
-                      opacity: 0.6,
-                    }}
+                    className="absolute left-0 w-full h-px bg-gray-300 opacity-60"
+                    style={{ bottom: `${p}%` }}
                   />
                   <div
-                    style={{
-                      position: "absolute",
-                      bottom: `${p}%`,
-                      right: -28,
-                      fontSize: 10,
-                      color: "#6b7280",
-                      transform: "translateY(50%)",
-                    }}
+                    className="absolute right-[-28px] text-[10px] text-gray-500"
+                    style={{ bottom: `${p}%`, transform: "translateY(50%)" }}
                   >
                     {p}%
                   </div>
@@ -194,8 +141,8 @@ export default function HighStrikerDashboard({ workouts = {} }) {
             </div>
 
             {/* Label & stats */}
-            <div style={{ marginTop: 8, fontWeight: 700 }}>{c.label}</div>
-            <div style={{ marginTop: 4, fontSize: 13 }}>
+            <div className="mt-2 font-semibold">{c.label}</div>
+            <div className="text-xs mt-1">
               {c.today}/{c.goal}
             </div>
           </div>
