@@ -26,7 +26,6 @@ export default function HighStrikerDashboard({
       ? w.sets.reduce((s, v) => s + (Number(v) || 0), 0)
       : 0;
 
-  // Compute per-category day totals
   const perCategoryDayTotals = useMemo(() => {
     const out = {};
     CATEGORIES.forEach((c) => (out[c.key] = {}));
@@ -52,14 +51,12 @@ export default function HighStrikerDashboard({
     return out;
   }, [workouts]);
 
-  // Compute today's progress per category
   const computed = useMemo(() => {
     const todayISO = selectedDate;
     return CATEGORIES.map((cat) => {
       const dayTotals = perCategoryDayTotals[cat.key] || {};
       const todayTotal = dayTotals[todayISO] || 0;
 
-      // --- Rolling goal based on all past dates before selectedDate ---
       const pastVolumes = Object.entries(dayTotals)
         .filter(([dateStr]) => dateStr < todayISO)
         .map(([_, vol]) => vol);
@@ -67,7 +64,7 @@ export default function HighStrikerDashboard({
       const goal =
         pastVolumes.length > 0
           ? Math.max(
-              5, // minimum goal
+              5,
               Math.round(
                 pastVolumes.reduce((a, b) => a + b, 0) / pastVolumes.length
               )
@@ -88,10 +85,6 @@ export default function HighStrikerDashboard({
       };
     });
   }, [perCategoryDayTotals, selectedDate]);
-
-  const bounceAnimation = {
-    animation: "bounce 800ms ease-out",
-  };
 
   return (
     <div className="max-w-5xl mx-auto p-4">
@@ -116,9 +109,9 @@ export default function HighStrikerDashboard({
             key={c.key}
             className="flex flex-col items-center relative w-16 sm:w-20"
           >
-            {/* 🎯 emoji */}
+            {/* 🎯 emoji if goal achieved */}
             {c.achieved && (
-              <div className="absolute -top-6 text-lg" style={bounceAnimation}>
+              <div className="absolute -top-6 text-lg animate-fire-bounce">
                 🎯
               </div>
             )}
@@ -151,20 +144,21 @@ export default function HighStrikerDashboard({
                 </React.Fragment>
               ))}
 
-              {/* Goal marker line */}
+              {/* Goal marker as 🔥 emoji */}
               <div
-                className="absolute left-0 w-full h-px bg-black"
+                className={`absolute left-1/2 text-xl ${
+                  c.achieved ? "animate-fire-bounce" : ""
+                }`}
                 style={{
                   bottom: `${Math.min(
                     100,
-                    clamp(
-                      Math.round((c.goal / Math.max(c.goal, c.today)) * 100),
-                      0,
-                      100
-                    )
+                    (c.goal / Math.max(c.today, c.goal)) * 100
                   )}%`,
+                  transform: "translateX(-50%)",
                 }}
-              />
+              >
+                🔥
+              </div>
             </div>
 
             {/* Label & stats */}
@@ -179,12 +173,16 @@ export default function HighStrikerDashboard({
       {/* Bounce keyframes */}
       <style>
         {`
-          @keyframes bounce {
-            0% { transform: translate(-50%, -10px) scale(1); }
-            25% { transform: translate(-50%, -20px) scale(1.1); }
-            50% { transform: translate(-50%, -10px) scale(1); }
-            75% { transform: translate(-50%, -15px) scale(1.05); }
-            100% { transform: translate(-50%, -10px) scale(1); }
+          @keyframes fire-bounce {
+            0% { transform: translateX(-50%) translateY(-10px) scale(1); }
+            25% { transform: translateX(-50%) translateY(-20px) scale(1.2); }
+            50% { transform: translateX(-50%) translateY(-10px) scale(1); }
+            75% { transform: translateX(-50%) translateY(-15px) scale(1.1); }
+            100% { transform: translateX(-50%) translateY(-10px) scale(1); }
+          }
+
+          .animate-fire-bounce {
+            animation: fire-bounce 800ms ease-out;
           }
         `}
       </style>
