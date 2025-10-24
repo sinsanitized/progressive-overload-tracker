@@ -99,6 +99,7 @@ export default function HighStrikerDashboard({ workouts = {} }) {
       </div>
 
       {/* Bars Container */}
+
       <div
         style={{
           height: 280,
