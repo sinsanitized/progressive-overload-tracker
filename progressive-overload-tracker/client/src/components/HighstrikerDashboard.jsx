@@ -9,13 +9,6 @@ const CATEGORIES = [
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-function daysAgo(date, n) {
-  const x = new Date(date);
-  x.setDate(x.getDate() - n);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-
 export default function HighStrikerDashboard({
   workouts = {},
   selectedDate,
@@ -53,6 +46,7 @@ export default function HighStrikerDashboard({
 
   const computed = useMemo(() => {
     const todayISO = selectedDate;
+
     return CATEGORIES.map((cat) => {
       const dayTotals = perCategoryDayTotals[cat.key] || {};
       const todayTotal = dayTotals[todayISO] || 0;
@@ -76,15 +70,33 @@ export default function HighStrikerDashboard({
           ? todayTotal * 10
           : clamp(Math.round((todayTotal / goal) * 100), 0, 200);
 
+      const setsArray = Array.isArray(workouts[cat.key])
+        ? workouts[cat.key]
+            .filter((w) => {
+              const iso =
+                typeof w.date === "string"
+                  ? w.date.slice(0, 10)
+                  : w.date instanceof Date
+                  ? w.date.toISOString().slice(0, 10)
+                  : null;
+              return iso === todayISO;
+            })
+            .flatMap((w) => w.sets.map((v) => Number(v) || 0))
+        : [];
+
+      const setsString =
+        setsArray.length > 0 ? setsArray.join(" + ") + " = " + todayTotal : "";
+
       return {
         ...cat,
         today: todayTotal,
         goal,
         achieved: todayTotal >= goal,
         percent,
+        setsString,
       };
     });
-  }, [perCategoryDayTotals, selectedDate]);
+  }, [perCategoryDayTotals, workouts, selectedDate]);
 
   return (
     <div className="max-w-5xl mx-auto p-4">
@@ -109,9 +121,9 @@ export default function HighStrikerDashboard({
             key={c.key}
             className="flex flex-col items-center relative w-16 sm:w-20"
           >
-            {/* 🎯 emoji if goal achieved */}
+            {/* 🎯 emoji if goal achieved - subtle bounce */}
             {c.achieved && (
-              <div className="absolute -top-6 text-lg animate-fire-bounce">
+              <div className="absolute -top-6 text-lg animate-target-bounce">
                 🎯
               </div>
             )}
@@ -146,18 +158,19 @@ export default function HighStrikerDashboard({
 
               {/* Goal marker as 🔥 emoji */}
               <div
-                className={`absolute left-1/2 text-xl ${
-                  c.achieved ? "animate-fire-bounce" : ""
-                }`}
+                className="absolute left-1/2"
                 style={{
-                  bottom: `${Math.min(
-                    100,
-                    (c.goal / Math.max(c.today, c.goal)) * 100
-                  )}%`,
+                  bottom: `${(c.goal / Math.max(c.today, c.goal)) * 100}%`,
                   transform: "translateX(-50%)",
                 }}
               >
-                🔥
+                <div
+                  className={`text-xl ${
+                    c.achieved ? "animate-fire-bounce" : ""
+                  }`}
+                >
+                  🔥
+                </div>
               </div>
             </div>
 
@@ -166,23 +179,42 @@ export default function HighStrikerDashboard({
             <div className="text-xs mt-1">
               {c.today}/{c.goal}
             </div>
+            {/* Sets math underneath each bar */}
+            <div className="text-[10px] mt-1 text-gray-600 text-center break-words max-w-full">
+              {c.setsString}
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Bounce keyframes */}
+      {/* Animations */}
       <style>
         {`
+          /* Fire animation */
           @keyframes fire-bounce {
-            0% { transform: translateX(-50%) translateY(-10px) scale(1); }
-            25% { transform: translateX(-50%) translateY(-20px) scale(1.2); }
-            50% { transform: translateX(-50%) translateY(-10px) scale(1); }
-            75% { transform: translateX(-50%) translateY(-15px) scale(1.1); }
-            100% { transform: translateX(-50%) translateY(-10px) scale(1); }
+            0% { transform: translateY(0) scale(1); }
+            20% { transform: translateY(-3px) scale(1.1); }
+            40% { transform: translateY(-6px) scale(1.15); }
+            60% { transform: translateY(-3px) scale(1.1); }
+            80% { transform: translateY(0) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
           }
 
           .animate-fire-bounce {
-            animation: fire-bounce 800ms ease-out;
+            animation: fire-bounce 1s ease-in-out infinite;
+          }
+
+          /* 🎯 target bounce */
+          @keyframes target-bounce {
+            0% { transform: translateY(0) scale(1); }
+            25% { transform: translateY(-6px) scale(1.1); }
+            50% { transform: translateY(0) scale(1); }
+            75% { transform: translateY(-3px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+          }
+
+          .animate-target-bounce {
+            animation: target-bounce 0.8s ease-out;
           }
         `}
       </style>
