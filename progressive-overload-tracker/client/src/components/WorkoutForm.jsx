@@ -1,5 +1,12 @@
 import React, { useState } from "react";
 
+const CATEGORIES = [
+  { key: "push", label: "Pushup", color: "#ef4444" }, // red
+  { key: "pull", label: "Pullup", color: "#22c55e" }, // green
+  { key: "legs", label: "Squat", color: "#f97316" }, // orange
+  { key: "hinge", label: "Hinge", color: "#3b82f6" }, // blue
+];
+
 const WorkoutForm = ({ onAddWorkout }) => {
   const [exercise, setExercise] = useState("");
   const [category, setCategory] = useState("");
@@ -8,13 +15,6 @@ const WorkoutForm = ({ onAddWorkout }) => {
   const [date, setDate] = useState(
     () => new Date().toISOString().split("T")[0]
   );
-
-  const exerciseOptions = [
-    { name: "Pushup", category: "push" },
-    { name: "Pullup", category: "pull" },
-    { name: "Squat", category: "legs" },
-    { name: "Hinge", category: "hinge" },
-  ];
 
   const handleAddSet = () => {
     if (!reps || isNaN(reps)) return;
@@ -30,10 +30,10 @@ const WorkoutForm = ({ onAddWorkout }) => {
       exercise,
       category,
       sets,
-      date, // YYYY-MM-DD string
+      date,
     };
 
-    onAddWorkout(newWorkout, date); // Pass date to App to update dashboard
+    onAddWorkout(newWorkout, date);
     setExercise("");
     setCategory("");
     setSets([]);
@@ -49,31 +49,31 @@ const WorkoutForm = ({ onAddWorkout }) => {
       </h2>
 
       <div className="flex flex-col sm:flex-row sm:space-x-2 space-y-2 sm:space-y-0">
-        {/* Exercise */}
+        {/* Exercise Buttons */}
         <div className="flex-1">
           <label className="block mb-1 text-sm font-medium text-gray-600">
             Exercise
           </label>
-          <select
-            value={exercise}
-            onChange={(e) => {
-              const selected = exerciseOptions.find(
-                (opt) => opt.name === e.target.value
-              );
-              if (selected) {
-                setExercise(selected.name);
-                setCategory(selected.category);
-              }
-            }}
-            className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
-          >
-            <option value="">Select Exercise</option>
-            {exerciseOptions.map((opt) => (
-              <option key={opt.name} value={opt.name}>
-                {opt.name}
-              </option>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => {
+                  setExercise(c.label);
+                  setCategory(c.key);
+                }}
+                className={`flex-1 sm:flex-none px-4 py-3 sm:py-2 rounded font-medium text-white transition text-center ${
+                  category === c.key
+                    ? "ring-2 ring-offset-1 ring-black opacity-100"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+                style={{ backgroundColor: c.color }}
+              >
+                {c.label}
+              </button>
             ))}
-          </select>
+          </div>
         </div>
 
         {/* Date */}

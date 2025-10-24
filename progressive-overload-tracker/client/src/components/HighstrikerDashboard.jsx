@@ -101,9 +101,9 @@ export default function HighStrikerDashboard({
   return (
     <div className="max-w-5xl mx-auto p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-3">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-10 sm:gap-6 gap-3">
         <h2 className="text-xl font-bold">Daily Workout Progress</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4 sm:gap-6">
           <label className="text-sm">Day:</label>
           <input
             type="date"
@@ -129,7 +129,7 @@ export default function HighStrikerDashboard({
             )}
 
             {/* Bar container */}
-            <div className="w-full h-48 sm:16rem bg-gray-200 rounded-xl relative overflow-hidden">
+            <div className="w-full h-48 sm:h-64 bg-gray-200 rounded-xl relative overflow-hidden">
               {/* Animated bar */}
               <div
                 className="absolute bottom-0 left-0 w-full rounded-t-xl transition-all duration-700 ease-out"
