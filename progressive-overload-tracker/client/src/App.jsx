@@ -13,7 +13,7 @@ function categorizeExercise(exercise) {
 }
 
 // Helper for local YYYY-MM-DD format
-const getTodayLocalISO = () => new Date().toLocaleDateString("en-CA");
+const getTodayLocalISO = () => new Date().toISOString().slice(0, 10);
 
 const App = () => {
   const [workoutsByCategory, setWorkoutsByCategory] = useState({
@@ -37,7 +37,7 @@ const App = () => {
         Object.entries(data || {}).forEach(([cat, arr]) => {
           grouped[cat] = (arr || []).map((w) => ({
             ...w,
-            date: new Date(w.date),
+            date: new Date(w.date).toISOString(), // always ISO string
           }));
         });
         setWorkoutsByCategory(grouped);
@@ -66,8 +66,10 @@ const App = () => {
       let savedWorkout = await res.json();
       savedWorkout = {
         ...savedWorkout,
-        category, // ensure frontend category
-        date: savedWorkout.date ? new Date(savedWorkout.date) : new Date(),
+        category,
+        date: savedWorkout.date
+          ? new Date(savedWorkout.date).toISOString()
+          : new Date().toISOString(),
       };
 
       // Immutable state update
@@ -76,8 +78,8 @@ const App = () => {
         [category]: [...(prev[category] || []), savedWorkout],
       }));
 
-      // Set selected date to today
-      setSelectedDate(getTodayLocalISO());
+      // Update selected date to the workout date
+      setSelectedDate(workout.date.slice(0, 10));
     } catch (err) {
       console.error("Error saving workout:", err);
     }

@@ -30,10 +30,10 @@ const WorkoutForm = ({ onAddWorkout }) => {
       exercise,
       category,
       sets,
-      date: new Date(date).toISOString(),
+      date, // YYYY-MM-DD string
     };
 
-    onAddWorkout(newWorkout);
+    onAddWorkout(newWorkout, date); // Pass date to App to update dashboard
     setExercise("");
     setCategory("");
     setSets([]);
@@ -42,18 +42,16 @@ const WorkoutForm = ({ onAddWorkout }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-3 sm:p-4 space-y-3 text-gray-800 transition-all"
+      className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-4 space-y-3"
     >
-      {/* Header */}
-      <div className="flex justify-center items-center gap-2 text-gray-700">
-        <h2 className="text-base sm:text-lg font-semibold">Add Work🔥</h2>
-      </div>
+      <h2 className="text-lg font-semibold text-gray-700 text-center">
+        Add Workout🔥
+      </h2>
 
-      {/* Inputs */}
       <div className="flex flex-col sm:flex-row sm:space-x-2 space-y-2 sm:space-y-0">
         {/* Exercise */}
         <div className="flex-1">
-          <label className="block mb-1 text-xs sm:text-sm font-medium text-gray-600">
+          <label className="block mb-1 text-sm font-medium text-gray-600">
             Exercise
           </label>
           <select
@@ -67,7 +65,7 @@ const WorkoutForm = ({ onAddWorkout }) => {
                 setCategory(selected.category);
               }
             }}
-            className="w-full border border-gray-300 rounded-md p-1.5 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
+            className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
           >
             <option value="">Select Exercise</option>
             {exerciseOptions.map((opt) => (
@@ -80,22 +78,22 @@ const WorkoutForm = ({ onAddWorkout }) => {
 
         {/* Date */}
         <div className="flex-1">
-          <label className="block mb-1 text-xs sm:text-sm font-medium text-gray-600">
+          <label className="block mb-1 text-sm font-medium text-gray-600">
             Date
           </label>
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full border border-gray-300 rounded-md p-1.5 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
+            className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
           />
         </div>
       </div>
 
       {/* Sets */}
       <div>
-        <label className="block mb-1 text-xs sm:text-sm font-medium text-gray-600">
-          Sets
+        <label className="block mb-1 text-sm font-medium text-gray-600">
+          Sets (Reps)
         </label>
         <input
           type="number"
@@ -104,22 +102,21 @@ const WorkoutForm = ({ onAddWorkout }) => {
           onKeyDown={(e) =>
             e.key === "Enter" && (e.preventDefault(), handleAddSet())
           }
-          placeholder="Reps"
-          className="w-full border border-gray-300 rounded-md p-1.5 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
+          placeholder="Enter reps and press Enter"
+          className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
         />
         <div className="mt-1 text-xs text-gray-500">
           {sets.length > 0 ? (
             <p>🏋️ Sets: {sets.join(", ")}</p>
           ) : (
-            <p>No Sets, GET TO WORK! 💪</p>
+            <p>No Sets Yet. GET TO WORK! 💪</p>
           )}
         </div>
       </div>
 
-      {/* Button */}
       <button
         type="submit"
-        className="w-full bg-blue-500 hover:bg-blue-600 text-white py-1.5 sm:py-2 rounded-md shadow-sm transition-colors text-sm sm:text-base font-medium"
+        className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-md font-medium transition-colors"
       >
         Save Workout
       </button>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 
 const CATEGORIES = [
   { key: "push", label: "Push", color: "#ef4444" },
@@ -16,68 +16,81 @@ function daysAgo(date, n) {
   return x;
 }
 
-export default function HighStrikerDashboard({ workouts = {} }) {
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split("T")[0]
-  );
-
+export default function HighStrikerDashboard({
+  workouts = {},
+  selectedDate,
+  setSelectedDate,
+}) {
   const workoutVolume = (w) =>
     Array.isArray(w.sets)
       ? w.sets.reduce((s, v) => s + (Number(v) || 0), 0)
       : 0;
 
-  // Aggregate totals per category per day
+  // Compute per-category day totals
   const perCategoryDayTotals = useMemo(() => {
     const out = {};
     CATEGORIES.forEach((c) => (out[c.key] = {}));
+
     Object.entries(workouts).forEach(([catKey, arr]) => {
       if (!Array.isArray(arr)) return;
+      if (!out[catKey]) out[catKey] = {};
+
       arr.forEach((w) => {
         if (!w?.date) return;
-        const d = new Date(w.date);
-        if (isNaN(d.getTime())) return;
-        const iso = d.toISOString().slice(0, 10);
+        const iso =
+          typeof w.date === "string"
+            ? w.date.slice(0, 10)
+            : w.date instanceof Date
+            ? w.date.toISOString().slice(0, 10)
+            : null;
+        if (!iso) return;
         const vol = workoutVolume(w);
-        const key = catKey.toLowerCase();
-        if (!out[key]) out[key] = {};
-        if (!out[key][iso]) out[key][iso] = 0;
-        out[key][iso] += vol;
+        out[catKey][iso] = (out[catKey][iso] || 0) + vol;
       });
     });
+
     return out;
   }, [workouts]);
 
-  // Compute today's totals, goal, % achieved
+  // Compute today's progress per category
   const computed = useMemo(() => {
     const todayISO = selectedDate;
     return CATEGORIES.map((cat) => {
       const dayTotals = perCategoryDayTotals[cat.key] || {};
       const todayTotal = dayTotals[todayISO] || 0;
 
-      // Get last 7 days with non-zero workouts
+      // Compute last 7 days, include zeros
       const lastNDays = 7;
       const dailyVals = [];
       for (let i = 1; i <= lastNDays; i++) {
         const d = daysAgo(todayISO, i);
         const iso = d.toISOString().slice(0, 10);
-        const v = dayTotals[iso];
-        if (v > 0) dailyVals.push(v);
+        const v = dayTotals[iso] || 0;
+        dailyVals.push(v);
       }
 
-      // Goal: average of last 7 days that had workouts, only if >=2 days
+      // Goal = average of last 7 days, fallback to 5 if no past workouts
       const goal =
-        dailyVals.length >= 2
-          ? Math.round(dailyVals.reduce((a, b) => a + b, 0) / dailyVals.length)
-          : 0;
+        dailyVals.length > 0
+          ? Math.max(
+              5, // default minimum goal
+              Math.round(
+                dailyVals.reduce((a, b) => a + b, 0) / dailyVals.length
+              )
+            )
+          : 5;
 
+      // Percent to fill bar
       const percent =
-        goal === 0 ? 0 : clamp(Math.round((todayTotal / goal) * 100), 0, 200);
+        goal === 0
+          ? todayTotal * 10 // still show small bar
+          : clamp(Math.round((todayTotal / goal) * 100), 0, 200);
 
       return {
         ...cat,
         today: todayTotal,
         goal,
-        achieved: goal > 0 && todayTotal >= goal,
+        achieved: todayTotal >= goal,
         percent,
       };
     });
@@ -118,11 +131,13 @@ export default function HighStrikerDashboard({ workouts = {} }) {
             )}
 
             {/* Bar container */}
-            <div className="w-full h-48 sm:h-56 bg-gray-200 rounded-xl flex flex-col justify-end relative overflow-hidden">
+            <div className="w-full h-48 sm:h-56 bg-gray-200 rounded-xl relative overflow-hidden">
+              {/* Animated bar */}
               <div
-                className="w-full rounded-t-xl transition-all duration-700 ease-out"
+                className="absolute bottom-0 left-0 w-full rounded-t-xl transition-all duration-700 ease-out"
                 style={{
                   height: `${c.percent}%`,
+                  minHeight: "2px",
                   background: `linear-gradient(180deg, ${c.color}, ${c.color}CC)`,
                 }}
               />
