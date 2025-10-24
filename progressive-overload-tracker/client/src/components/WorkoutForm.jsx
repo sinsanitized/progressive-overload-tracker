@@ -100,7 +100,7 @@ const WorkoutForm = ({ onAddWorkout }) => {
           <button
             type="button"
             onClick={handleAddSet}
-            className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 transition"
+            className="bg-gray-400 text-white px-3 py-1 rounded hover:bg-gray-500 transition"
           >
             Add Set
           </button>
@@ -134,7 +134,7 @@ const WorkoutForm = ({ onAddWorkout }) => {
       {/* Submit Button */}
       <button
         type="submit"
-        className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-md font-medium transition-colors"
+        className="w-full bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-md font-medium transition-colors"
       >
         Save Workout
       </button>
