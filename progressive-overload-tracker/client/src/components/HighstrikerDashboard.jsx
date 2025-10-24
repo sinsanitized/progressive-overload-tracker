@@ -1,10 +1,10 @@
 import React, { useMemo } from "react";
 
 const CATEGORIES = [
-  { key: "push", label: "Push", color: "#ef4444" }, // red
-  { key: "pull", label: "Pull", color: "#22c55e" }, // green
-  { key: "legs", label: "Legs", color: "#f97316" }, // orange
-  { key: "hinge", label: "Hinge", color: "#3b82f6" }, // blue
+  { key: "push", label: "Push", color: "#ef4444" },
+  { key: "pull", label: "Pull", color: "#22c55e" },
+  { key: "legs", label: "Legs", color: "#f97316" },
+  { key: "hinge", label: "Hinge", color: "#3b82f6" },
 ];
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -101,7 +101,7 @@ export default function HighStrikerDashboard({
   return (
     <div className="max-w-5xl mx-auto p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between mb-10 sm:gap-6 gap-3">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-14 sm:gap-6 gap-3">
         <h2 className="text-xl font-bold">Daily Workout Progress</h2>
         <div className="flex items-center gap-4 sm:gap-6">
           <label className="text-sm">Day:</label>
@@ -121,16 +121,13 @@ export default function HighStrikerDashboard({
             key={c.key}
             className="flex flex-col items-center relative w-20 sm:w-28"
           >
-            {/* 🎯 emoji if goal achieved - subtle bounce */}
             {c.achieved && (
               <div className="absolute -top-6 text-lg animate-target-bounce">
                 🎯
               </div>
             )}
 
-            {/* Bar container */}
-            <div className="w-full h-48 sm:h-64 bg-gray-200 rounded-xl relative overflow-hidden">
-              {/* Animated bar */}
+            <div className="w-full h-56 sm:h-64 bg-gray-200 rounded-xl relative overflow-hidden">
               <div
                 className="absolute bottom-0 left-0 w-full rounded-t-xl transition-all duration-700 ease-out"
                 style={{
@@ -140,7 +137,6 @@ export default function HighStrikerDashboard({
                 }}
               />
 
-              {/* Grid lines */}
               {[25, 50, 75, 100].map((p) => (
                 <React.Fragment key={p}>
                   <div
@@ -156,7 +152,6 @@ export default function HighStrikerDashboard({
                 </React.Fragment>
               ))}
 
-              {/* Goal marker as 🔥 emoji */}
               <div
                 className="absolute left-1/2"
                 style={{
@@ -174,12 +169,10 @@ export default function HighStrikerDashboard({
               </div>
             </div>
 
-            {/* Label & stats */}
             <div className="mt-2 font-semibold">{c.label}</div>
             <div className="text-xs mt-1">
               {c.today}/{c.goal}
             </div>
-            {/* Sets math underneath each bar */}
             <div className="text-[10px] mt-1 text-gray-600 text-center break-words max-w-full">
               {c.setsString}
             </div>
@@ -187,10 +180,8 @@ export default function HighStrikerDashboard({
         ))}
       </div>
 
-      {/* Animations */}
       <style>
         {`
-          /* Fire animation */
           @keyframes fire-bounce {
             0% { transform: translateY(0) scale(1); }
             20% { transform: translateY(-3px) scale(1.1); }
@@ -199,12 +190,8 @@ export default function HighStrikerDashboard({
             80% { transform: translateY(0) scale(1.05); }
             100% { transform: translateY(0) scale(1); }
           }
+          .animate-fire-bounce { animation: fire-bounce 1s ease-in-out infinite; }
 
-          .animate-fire-bounce {
-            animation: fire-bounce 1s ease-in-out infinite;
-          }
-
-          /* 🎯 target bounce */
           @keyframes target-bounce {
             0% { transform: translateY(0) scale(1); }
             25% { transform: translateY(-6px) scale(1.1); }
@@ -212,10 +199,7 @@ export default function HighStrikerDashboard({
             75% { transform: translateY(-3px) scale(1.05); }
             100% { transform: translateY(0) scale(1); }
           }
-
-          .animate-target-bounce {
-            animation: target-bounce 0.8s ease-out;
-          }
+          .animate-target-bounce { animation: target-bounce 0.8s ease-out; }
         `}
       </style>
     </div>

@@ -1,20 +1,18 @@
 import React, { useState } from "react";
 
-const CATEGORIES = [
-  { key: "push", label: "Pushup", color: "#ef4444" }, // red
-  { key: "pull", label: "Pullup", color: "#22c55e" }, // green
-  { key: "legs", label: "Squat", color: "#f97316" }, // orange
-  { key: "hinge", label: "Hinge", color: "#3b82f6" }, // blue
-];
-
 const WorkoutForm = ({ onAddWorkout }) => {
   const [exercise, setExercise] = useState("");
   const [category, setCategory] = useState("");
   const [sets, setSets] = useState([]);
   const [reps, setReps] = useState("");
-  const [date, setDate] = useState(
-    () => new Date().toISOString().split("T")[0]
-  );
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+
+  const exerciseOptions = [
+    { name: "Pushup", category: "push", color: "#ef4444" },
+    { name: "Pullup", category: "pull", color: "#22c55e" },
+    { name: "Squat", category: "legs", color: "#f97316" },
+    { name: "Hinge", category: "hinge", color: "#3b82f6" },
+  ];
 
   const handleAddSet = () => {
     if (!reps || isNaN(reps)) return;
@@ -22,21 +20,21 @@ const WorkoutForm = ({ onAddWorkout }) => {
     setReps("");
   };
 
+  const removeSet = (index) => {
+    setSets((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!exercise || !category || sets.length === 0) return;
 
-    const newWorkout = {
-      exercise,
-      category,
-      sets,
-      date,
-    };
-
+    const newWorkout = { exercise, category, sets, date };
     onAddWorkout(newWorkout, date);
+
     setExercise("");
     setCategory("");
     setSets([]);
+    setReps("");
   };
 
   return (
@@ -45,75 +43,95 @@ const WorkoutForm = ({ onAddWorkout }) => {
       className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-4 space-y-3"
     >
       <h2 className="text-lg font-semibold text-gray-700 text-center">
-        Progresive Overload Workout 🔥
+        Progressive Overload Workout 🔥
       </h2>
 
-      <div className="flex flex-col sm:flex-row sm:space-x-2 space-y-2 sm:space-y-0">
-        {/* Exercise Buttons */}
-        <div className="flex-1">
-          <label className="block mb-1 text-sm font-medium text-gray-600">
-            Exercise
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                onClick={() => {
-                  setExercise(c.label);
-                  setCategory(c.key);
-                }}
-                className={`flex-1 sm:flex-none px-4 py-3 sm:py-2 rounded font-medium text-white transition text-center ${
-                  category === c.key
-                    ? "ring-2 ring-offset-1 ring-black opacity-100"
-                    : "opacity-70 hover:opacity-100"
-                }`}
-                style={{ backgroundColor: c.color }}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Date */}
-        <div className="flex-1">
-          <label className="block mb-1 text-sm font-medium text-gray-600">
-            Date
-          </label>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
-          />
-        </div>
+      {/* Exercise Buttons */}
+      <div className="flex flex-wrap gap-2 justify-center">
+        {exerciseOptions.map((opt) => (
+          <button
+            key={opt.name}
+            type="button"
+            onClick={() => {
+              setExercise(opt.name);
+              setCategory(opt.category);
+            }}
+            className={`px-3 py-1 rounded font-medium text-white ${
+              category === opt.category
+                ? "ring-2 ring-offset-1 ring-gray-800"
+                : ""
+            }`}
+            style={{ backgroundColor: opt.color }}
+          >
+            {opt.name}
+          </button>
+        ))}
       </div>
 
-      {/* Sets */}
+      {/* Date */}
+      <div>
+        <label className="block mb-1 text-sm font-medium text-gray-600">
+          Date
+        </label>
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
+        />
+      </div>
+
+      {/* Sets Input */}
       <div>
         <label className="block mb-1 text-sm font-medium text-gray-600">
           Sets (Reps)
         </label>
-        <input
-          type="number"
-          value={reps}
-          onChange={(e) => setReps(e.target.value)}
-          onKeyDown={(e) =>
-            e.key === "Enter" && (e.preventDefault(), handleAddSet())
-          }
-          placeholder="Enter reps and press Enter"
-          className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
-        />
-        <div className="mt-1 text-xs text-gray-500">
-          {sets.length > 0 ? (
-            <p>🏋️ Sets: {sets.join(", ")}</p>
-          ) : (
-            <p>No Sets Yet. GET TO WORK! 💪</p>
+        <div className="flex gap-2 items-center">
+          <input
+            type="number"
+            value={reps}
+            onChange={(e) => setReps(e.target.value)}
+            placeholder="Reps"
+            className="w-20 border rounded px-2 py-1"
+            onKeyDown={(e) =>
+              e.key === "Enter" && (e.preventDefault(), handleAddSet())
+            }
+          />
+          <button
+            type="button"
+            onClick={handleAddSet}
+            className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 transition"
+          >
+            Add Set
+          </button>
+        </div>
+
+        {/* Display sets as pills */}
+        <div className="flex flex-wrap gap-1 mt-2">
+          {sets.map((s, i) => (
+            <div
+              key={i}
+              className="bg-gray-200 px-2 py-1 rounded-full flex items-center gap-1"
+            >
+              {s}
+              <button
+                type="button"
+                onClick={() => removeSet(i)}
+                className="text-xs text-red-500 font-bold"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          {sets.length === 0 && (
+            <p className="text-xs text-gray-500">
+              No sets yet. GET TO WORK! 💪
+            </p>
           )}
         </div>
       </div>
 
+      {/* Submit Button */}
       <button
         type="submit"
         className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-md font-medium transition-colors"
