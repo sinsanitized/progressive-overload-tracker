@@ -26,6 +26,7 @@ export default function HighStrikerDashboard({ workouts = {} }) {
       ? w.sets.reduce((s, v) => s + (Number(v) || 0), 0)
       : 0;
 
+  // Aggregate totals per category per day
   const perCategoryDayTotals = useMemo(() => {
     const out = {};
     CATEGORIES.forEach((c) => (out[c.key] = {}));
@@ -46,22 +47,25 @@ export default function HighStrikerDashboard({ workouts = {} }) {
     return out;
   }, [workouts]);
 
+  // Compute today's totals, goal, % achieved
   const computed = useMemo(() => {
     const todayISO = selectedDate;
     return CATEGORIES.map((cat) => {
       const dayTotals = perCategoryDayTotals[cat.key] || {};
       const todayTotal = dayTotals[todayISO] || 0;
 
+      // Get last 7 days with non-zero workouts
       const lastNDays = 7;
       const dailyVals = [];
       for (let i = 1; i <= lastNDays; i++) {
         const d = daysAgo(todayISO, i);
         const iso = d.toISOString().slice(0, 10);
-        const v = dayTotals[iso] || 0;
+        const v = dayTotals[iso];
         if (v > 0) dailyVals.push(v);
       }
 
-      let goal =
+      // Goal: average of last 7 days that had workouts, only if >=2 days
+      const goal =
         dailyVals.length >= 2
           ? Math.round(dailyVals.reduce((a, b) => a + b, 0) / dailyVals.length)
           : 0;
