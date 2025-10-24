@@ -1,10 +1,10 @@
 import React, { useMemo } from "react";
 
 const CATEGORIES = [
-  { key: "push", label: "Push", color: "#ef4444" },
-  { key: "pull", label: "Pull", color: "#22c55e" },
-  { key: "legs", label: "Legs", color: "#f97316" },
-  { key: "hinge", label: "Hinge", color: "#3b82f6" },
+  { key: "push", label: "Push", color: "#ef4444" }, // red
+  { key: "pull", label: "Pull", color: "#22c55e" }, // green
+  { key: "legs", label: "Legs", color: "#f97316" }, // orange
+  { key: "hinge", label: "Hinge", color: "#3b82f6" }, // blue
 ];
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -59,31 +59,24 @@ export default function HighStrikerDashboard({
       const dayTotals = perCategoryDayTotals[cat.key] || {};
       const todayTotal = dayTotals[todayISO] || 0;
 
-      // Compute last 7 days, include zeros
-      const lastNDays = 7;
-      const dailyVals = [];
-      for (let i = 1; i <= lastNDays; i++) {
-        const d = daysAgo(todayISO, i);
-        const iso = d.toISOString().slice(0, 10);
-        const v = dayTotals[iso] || 0;
-        dailyVals.push(v);
-      }
+      // --- Rolling goal based on all past dates before selectedDate ---
+      const pastVolumes = Object.entries(dayTotals)
+        .filter(([dateStr]) => dateStr < todayISO)
+        .map(([_, vol]) => vol);
 
-      // Goal = average of last 7 days, fallback to 5 if no past workouts
       const goal =
-        dailyVals.length > 0
+        pastVolumes.length > 0
           ? Math.max(
-              5, // default minimum goal
+              5, // minimum goal
               Math.round(
-                dailyVals.reduce((a, b) => a + b, 0) / dailyVals.length
+                pastVolumes.reduce((a, b) => a + b, 0) / pastVolumes.length
               )
             )
           : 5;
 
-      // Percent to fill bar
       const percent =
         goal === 0
-          ? todayTotal * 10 // still show small bar
+          ? todayTotal * 10
           : clamp(Math.round((todayTotal / goal) * 100), 0, 200);
 
       return {
@@ -157,6 +150,21 @@ export default function HighStrikerDashboard({
                   </div>
                 </React.Fragment>
               ))}
+
+              {/* Goal marker line */}
+              <div
+                className="absolute left-0 w-full h-px bg-black"
+                style={{
+                  bottom: `${Math.min(
+                    100,
+                    clamp(
+                      Math.round((c.goal / Math.max(c.goal, c.today)) * 100),
+                      0,
+                      100
+                    )
+                  )}%`,
+                }}
+              />
             </div>
 
             {/* Label & stats */}
