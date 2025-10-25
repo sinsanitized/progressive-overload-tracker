@@ -101,8 +101,8 @@ export default function HighStrikerDashboard({
   return (
     <div className="max-w-5xl mx-auto p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between mb-14 sm:gap-6 gap-3">
-        <h2 className="text-xl font-bold">GYM High Striker⚡</h2>
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-10 sm:gap-6 gap-3">
+        <h2 className="text-xl font-bold">Rep Striker 🎯</h2>
         <div className="flex items-center gap-4 sm:gap-6">
           <label className="text-sm">Day:</label>
           <input
@@ -121,13 +121,15 @@ export default function HighStrikerDashboard({
             key={c.key}
             className="flex flex-col items-center relative w-20 sm:w-28"
           >
+            {/* 🎯 goal marker — larger + one-time pulse */}
             {c.achieved && (
-              <div className="absolute -top-6 text-lg animate-target-bounce">
+              <div className="absolute -top-10 text-3xl animate-once-bounce">
                 🎯
               </div>
             )}
 
             <div className="w-full h-56 sm:h-64 bg-gray-200 rounded-xl relative overflow-hidden">
+              {/* Bar */}
               <div
                 className="absolute bottom-0 left-0 w-full rounded-t-xl transition-all duration-700 ease-out"
                 style={{
@@ -137,6 +139,7 @@ export default function HighStrikerDashboard({
                 }}
               />
 
+              {/* Grid lines */}
               {[25, 50, 75, 100].map((p) => (
                 <React.Fragment key={p}>
                   <div
@@ -152,6 +155,7 @@ export default function HighStrikerDashboard({
                 </React.Fragment>
               ))}
 
+              {/* Goal flame */}
               <div
                 className="absolute left-1/2"
                 style={{
@@ -169,6 +173,7 @@ export default function HighStrikerDashboard({
               </div>
             </div>
 
+            {/* Labels */}
             <div className="mt-2 font-semibold">{c.label}</div>
             <div className="text-xs mt-1">
               {c.today}/{c.goal}
@@ -182,6 +187,7 @@ export default function HighStrikerDashboard({
 
       <style>
         {`
+          /* Fire animation (looping gently) */
           @keyframes fire-bounce {
             0% { transform: translateY(0) scale(1); }
             20% { transform: translateY(-3px) scale(1.1); }
@@ -190,16 +196,20 @@ export default function HighStrikerDashboard({
             80% { transform: translateY(0) scale(1.05); }
             100% { transform: translateY(0) scale(1); }
           }
-          .animate-fire-bounce { animation: fire-bounce 1s ease-in-out infinite; }
-
-          @keyframes target-bounce {
-            0% { transform: translateY(0) scale(1); }
-            25% { transform: translateY(-6px) scale(1.1); }
-            50% { transform: translateY(0) scale(1); }
-            75% { transform: translateY(-3px) scale(1.05); }
-            100% { transform: translateY(0) scale(1); }
+          .animate-fire-bounce {
+            animation: fire-bounce 1s ease-in-out infinite;
           }
-          .animate-target-bounce { animation: target-bounce 0.8s ease-out; }
+
+          /* 🎯 One-time pulse + bounce */
+          @keyframes once-bounce {
+            0% { transform: scale(0.8) translateY(10px); opacity: 0; }
+            30% { transform: scale(1.2) translateY(-8px); opacity: 1; }
+            60% { transform: scale(0.95) translateY(0); }
+            100% { transform: scale(1) translateY(0); }
+          }
+          .animate-once-bounce {
+            animation: once-bounce 0.8s ease-out 1;
+          }
         `}
       </style>
     </div>

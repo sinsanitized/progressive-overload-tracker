@@ -40,14 +40,12 @@ const WorkoutForm = ({ onAddWorkout }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-4 space-y-3"
+      className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-4 space-y-4"
     >
-      <h2 className="text-lg font-semibold text-gray-700 text-center">
-        Progressive Overload Workout 🔥
-      </h2>
+      <h2 className="text-lg font-semibold text-gray-700 text-center"></h2>
 
       {/* Exercise Buttons */}
-      <div className="flex flex-wrap gap-2 justify-center">
+      <div className="flex flex-wrap gap-3 justify-center">
         {exerciseOptions.map((opt) => (
           <button
             key={opt.name}
@@ -56,10 +54,10 @@ const WorkoutForm = ({ onAddWorkout }) => {
               setExercise(opt.name);
               setCategory(opt.category);
             }}
-            className={`px-3 py-1 rounded font-medium text-white ${
+            className={`px-4 py-2 rounded-lg font-semibold text-white shadow-md transition-transform transform active:scale-95 ${
               category === opt.category
-                ? "ring-2 ring-offset-1 ring-gray-800"
-                : ""
+                ? "ring-4 ring-offset-2 ring-gray-800 scale-105"
+                : "opacity-90 hover:opacity-100"
             }`}
             style={{ backgroundColor: opt.color }}
           >
@@ -77,7 +75,7 @@ const WorkoutForm = ({ onAddWorkout }) => {
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-300"
+          className="w-full border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
         />
       </div>
 
@@ -92,7 +90,7 @@ const WorkoutForm = ({ onAddWorkout }) => {
             value={reps}
             onChange={(e) => setReps(e.target.value)}
             placeholder="Reps"
-            className="w-20 border rounded px-2 py-1"
+            className="w-20 border rounded px-2 py-1 text-center"
             onKeyDown={(e) =>
               e.key === "Enter" && (e.preventDefault(), handleAddSet())
             }
@@ -106,7 +104,7 @@ const WorkoutForm = ({ onAddWorkout }) => {
           </button>
         </div>
 
-        {/* Display sets as pills */}
+        {/* Display sets as small chips */}
         <div className="flex flex-wrap gap-1 mt-2">
           {sets.map((s, i) => (
             <div
@@ -124,8 +122,8 @@ const WorkoutForm = ({ onAddWorkout }) => {
             </div>
           ))}
           {sets.length === 0 && (
-            <p className="text-xs text-gray-500">
-              No sets yet. GET TO WORK! 💪
+            <p className="text-xs text-gray-500 italic">
+              No sets yet. Get moving 💪
             </p>
           )}
         </div>
